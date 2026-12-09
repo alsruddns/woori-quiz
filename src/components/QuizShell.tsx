@@ -35,7 +35,7 @@ export const QuizShell = forwardRef<HTMLElement, Props>(function QuizShell({
     <div className="layout discovery-layout">
       <QuizSidebar locale={locale} mode={mode} activeCategory={activeCategory} query={query} onSelectCategory={onSelectCategory} onSearchChange={onSearchChange}/>
       <main ref={ref} data-quiz-ready={hydrated ? "true" : undefined} className={`content discovery-content${mode === "detail" ? " detail-content" : ""}`}>
-        <Advertising locale={locale} format="300x250" />
+        <Advertising locale={locale} format="300x250" sideRails />
         {children}
         <SiteFooter locale={locale}/>
       </main>
