@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useState, type ReactNode } from "react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Advertising } from "@/components/advertising";
 import { QuizSidebar } from "@/components/QuizSidebar";
 import type { Locale } from "@/lib/i18n";
 import type { Category } from "@/lib/registry";
@@ -35,6 +36,7 @@ export const QuizShell = forwardRef<HTMLElement, Props>(function QuizShell({
       <QuizSidebar locale={locale} mode={mode} activeCategory={activeCategory} query={query} onSelectCategory={onSelectCategory} onSearchChange={onSearchChange}/>
       <main ref={ref} data-quiz-ready={hydrated ? "true" : undefined} className={`content discovery-content${mode === "detail" ? " detail-content" : ""}`}>
         {children}
+        <Advertising locale={locale} format="300x250" />
         <SiteFooter locale={locale}/>
       </main>
     </div>

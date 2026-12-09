@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { AdSlot } from "@/components/AdSlot";
 import { QuizShell } from "@/components/QuizShell";
 import { discoveryCopy, isLocale, messages, uiMessages } from "@/lib/i18n";
 import { categories, quizzes, type Quiz, type Category } from "@/lib/registry";
@@ -88,7 +87,6 @@ export function HomeView({ locale: rawLocale }: { locale: string }) {
             <div><span className="discovery-kicker">woori.today</span><h1>{t.quiz}</h1><p>{copy.intro}</p></div>
             <span className="intro-count">{t.quizCount(quizzes.filter((quiz) => quiz.isPublic).length)}</span>
           </section>
-          <AdSlot locale={locale}/>
           <section className="quiz-section quick-section" aria-labelledby="quick-heading">
             <div className="section-head"><h2 id="quick-heading">{copy.quickStart}</h2></div>
             <div className="quick-grid">{quickSlugs.map((slug) => {
