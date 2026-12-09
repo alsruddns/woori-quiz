@@ -229,6 +229,10 @@ test("320px mobile can start, answer, auto-advance, and finish with learning car
 });
 
 test("all 26 locale routes render and SEO metadata and sitemap remain locale-first", async ({ page, request }) => {
+  // Keep the locale and SEO assertions independent of third-party ad availability.
+  await page.route(/^https:\/\/(?:bauval\.org|epnt\.ebay\.com)\//u, (route) =>
+    route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
+  );
   const browserErrors: string[] = [];
   page.on("pageerror", (error) => browserErrors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") browserErrors.push(message.text()); });
