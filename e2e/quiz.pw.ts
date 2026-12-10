@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const supportedLocales = ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
+const openLocales = ["ko", "en", "zh", "ja", "th"];
+const allLocales = ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"];
+const closedLocales = allLocales.filter((locale) => !openLocales.includes(locale));
 const codeLikeContinent = /^(?:002|005|021|142|150)$/u;
 
 async function startBankQuiz(page: Page, count: number) {
@@ -139,7 +141,7 @@ test("limited pools explain the shortage and finish only the available unique qu
 
 test("Chinese geography never renders M.49 codes and numerical math answers stay numeric", async ({ page }) => {
   await page.clock.install({ time: new Date("2025-01-01T00:00:00Z") });
-  for (const locale of ["zh", "zh-tw"]) {
+  for (const locale of ["zh"]) {
     await page.goto(`/${locale}/quiz/world-geography`);
     await expect(page.locator('.detail-content[data-quiz-ready="true"]')).toBeVisible();
     await page.getByRole("button", { name: "50", exact: true }).click();
@@ -228,7 +230,7 @@ test("320px mobile can start, answer, auto-advance, and finish with learning car
   await expect(page.locator(".learning-card")).toHaveCount(5);
 });
 
-test("all 26 locale routes render and SEO metadata and sitemap remain locale-first", async ({ page, request }) => {
+test("only the five open locale routes render and the sitemap excludes closed locales", async ({ page, request }) => {
   // Keep the locale and SEO assertions independent of third-party ad availability.
   await page.route(/^https:\/\/(?:bauval\.org|epnt\.ebay\.com)\//u, (route) =>
     route.fulfill({ status: 200, contentType: "application/javascript", body: "" }),
@@ -237,7 +239,7 @@ test("all 26 locale routes render and SEO metadata and sitemap remain locale-fir
   page.on("pageerror", (error) => browserErrors.push(error.message));
   page.on("console", (message) => { if (message.type() === "error") browserErrors.push(message.text()); });
 
-  for (const locale of supportedLocales) {
+  for (const locale of openLocales) {
     for (const suffix of ["", "/world-geography"]) {
       const response = await request.get(`/${locale}/quiz${suffix}`);
       expect(response.status(), `${locale}/quiz${suffix}`).toBe(200);
@@ -250,34 +252,41 @@ test("all 26 locale routes render and SEO metadata and sitemap remain locale-fir
       }
     }
   }
+  for (const locale of closedLocales) {
+    for (const suffix of ["", "/world-geography"]) {
+      const response = await request.get(`/${locale}/quiz${suffix}`);
+      expect(response.status(), `${locale}/quiz${suffix} is closed`).toBe(404);
+    }
+  }
 
-  for (const locale of ["ko", "en", "ja", "zh", "zh-tw"]) {
+  for (const locale of openLocales) {
     await page.goto(`/${locale}/quiz`);
     await expect(page.locator("main h1"), locale).toBeVisible();
     await expect(page.locator('link[rel="canonical"]'), locale).toHaveAttribute("href", new RegExp(`/${locale}/quiz$`, "u"));
   }
 
-  await page.goto("/zh-tw/quiz/world-geography");
+  await page.goto("/zh/quiz/world-geography");
   const canonical = await page.locator('link[rel="canonical"]').getAttribute("href");
-  expect(new URL(canonical!, page.url()).pathname).toBe("/zh-tw/quiz/world-geography");
+  expect(new URL(canonical!, page.url()).pathname).toBe("/zh/quiz/world-geography");
   const languages = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((nodes) =>
     Object.fromEntries(nodes.map((node) => [(node as HTMLLinkElement).hreflang, (node as HTMLLinkElement).href])),
   );
-  expect(languages["zh-TW"]).toContain("/zh-tw/quiz/world-geography");
+  expect(languages.zh).toContain("/zh/quiz/world-geography");
   expect(languages["x-default"]).toContain("/en/quiz/world-geography");
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /zh-tw\/quiz\/world-geography/u);
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", /zh\/quiz\/world-geography/u);
   await expect(page.locator('meta[name="robots"]')).not.toHaveAttribute("content", /noindex/u);
 
   const sitemapPath = process.env.PLAYWRIGHT_EXTERNAL_URL ? "/quiz-sitemap.xml" : "/sitemap.xml";
   const sitemap = await request.get(sitemapPath);
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  for (const locale of supportedLocales) expect(xml).toContain(`https://www.woori.today/${locale}/quiz`);
-  expect(xml).toContain("https://www.woori.today/zh-tw/quiz/world-geography");
+  for (const locale of openLocales) expect(xml).toContain(`https://www.woori.today/${locale}/quiz`);
+  for (const locale of closedLocales) expect(xml).not.toContain(`https://www.woori.today/${locale}/quiz`);
+  expect(xml).toContain("https://www.woori.today/zh/quiz/world-geography");
   expect(new Set([...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(([, url]) => url)).size).toBe([...xml.matchAll(/<loc>([^<]+)<\/loc>/gu)].length);
 
   await page.setViewportSize({ width: 320, height: 760 });
-  for (const locale of supportedLocales) {
+  for (const locale of openLocales) {
     await page.goto(`/${locale}/quiz/world-geography`);
     await expect(page.locator('.detail-content[data-quiz-ready="true"]'), `${locale}: hydrated quiz`).toBeVisible();
     await expect(page.locator(".learning-card"), `${locale}: learning cards`).toHaveCount(5);

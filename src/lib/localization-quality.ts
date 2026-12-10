@@ -1,5 +1,5 @@
 import type { Locale } from "./i18n";
-import { detailCopy, discoveryCopy, locales, messages, publishedLocales, uiMessages } from "./i18n";
+import { detailCopy, discoveryCopy, locales, messages, openLocales, uiMessages } from "./i18n";
 import { categoryDescription, serviceGuide } from "./content-copy";
 import { hasQuizTermTranslations, localizeMathPrompt, quizCategoryName } from "./quiz-copy";
 import { categories, quizzes, type Quiz } from "./registry";
@@ -307,12 +307,12 @@ function listPageIsLocalized(locale: Locale): boolean {
 export async function getListLocalizationQuality(locale: Locale): Promise<{ complete: boolean; indexable: boolean }> {
   await loadLocaleCatalogForServer(locale);
   const complete = await localeContentIsComplete(locale);
-  return { complete, indexable: complete && publishedLocales.includes(locale as (typeof publishedLocales)[number]) };
+  return { complete, indexable: complete && openLocales.includes(locale as (typeof openLocales)[number]) };
 }
 
 export async function getIndexableListLocales(): Promise<Locale[]> {
   const available: Locale[] = [];
-  for (const locale of publishedLocales) {
+  for (const locale of openLocales) {
     if ((await getListLocalizationQuality(locale)).indexable) available.push(locale);
   }
   return available;
@@ -417,7 +417,7 @@ export async function getQuizLocalizationQuality(locale: Locale, quiz: Quiz): Pr
         const complete = localeComplete && titleTranslated && descriptionTranslated && resultTranslated
           && questionRate >= LOCALIZATION_INDEX_THRESHOLD.questionRate;
         return {
-          complete, indexable: locale === "en" || (publishedLocales.includes(locale as (typeof publishedLocales)[number]) && complete),
+          complete, indexable: locale === "en" || (openLocales.includes(locale as (typeof openLocales)[number]) && complete),
           titleTranslated, descriptionTranslated, resultTranslated,
           questionRate, choiceRate: 1, explanationRate: 1,
           questionCount: 0, translatedQuestionCount: 0, choiceCount: 0,
@@ -453,7 +453,7 @@ export async function getQuizLocalizationQuality(locale: Locale, quiz: Quiz): Pr
         && choiceRate >= LOCALIZATION_INDEX_THRESHOLD.choiceRate
         && explanationRate >= LOCALIZATION_INDEX_THRESHOLD.explanationRate;
       return {
-        complete, indexable: locale === "en" || (publishedLocales.includes(locale as (typeof publishedLocales)[number]) && complete),
+        complete, indexable: locale === "en" || (openLocales.includes(locale as (typeof openLocales)[number]) && complete),
         titleTranslated, descriptionTranslated, resultTranslated,
         questionRate, choiceRate, explanationRate,
         questionCount: questions.length, translatedQuestionCount,
@@ -469,7 +469,7 @@ export async function getIndexableQuizLocales(slug: string): Promise<Locale[]> {
   const quiz = quizzes.find((item) => item.slug === slug && item.isPublic);
   if (!quiz) return [];
   const available: Locale[] = [];
-  for (const locale of publishedLocales) {
+  for (const locale of openLocales) {
     const quality = await getQuizLocalizationQuality(locale, quiz);
     if (quality.indexable) available.push(locale);
   }
@@ -486,7 +486,7 @@ export async function getLocalizationAudit() {
     let indexableQuizCount = 0;
     for (const quiz of detailQuizzes) {
       const quality = await getQuizLocalizationQuality(locale, quiz);
-      if (quality.indexable && publishedLocales.includes(locale as (typeof publishedLocales)[number])) indexableQuizCount++;
+      if (quality.indexable && openLocales.includes(locale as (typeof openLocales)[number])) indexableQuizCount++;
     }
     if (locale !== "en") {
       for (const question of await getPool("all", locale)) {

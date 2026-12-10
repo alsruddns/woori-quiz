@@ -12,7 +12,7 @@ describe("Greek question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("el");
     expect(isLocale("el")).toBe(true);
-    expect(isPublishedLocale("el")).toBe(true);
+    expect(isPublishedLocale("el")).toBe(false);
     for (const [id, copy] of Object.entries(copies)) {
       const source = sourceById.get(id)!;
       expect(copy.question.trim(), `${id} question`).not.toBe("");

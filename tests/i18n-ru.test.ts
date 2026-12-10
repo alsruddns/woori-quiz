@@ -16,7 +16,7 @@ describe("Russian UI catalog", () => {
     expect(localeExpansionTargets).toContain("ru");
     expect(locales).toContain("ru");
     expect(isLocale("ru")).toBe(true);
-    expect(isPublishedLocale("ru")).toBe(true);
+    expect(isPublishedLocale("ru")).toBe(false);
     expect(publishedLocales).toContain("ru");
     expect(catalog.localeName).toMatch(/[\u0400-\u04FF]/);
     expect(Object.keys(catalog.quizTitles)).toHaveLength(publicQuizzes.length);
