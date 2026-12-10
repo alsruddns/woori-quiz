@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import copies from "../src/lib/question-bank/locales/ro/question-bank.json";
 import { questionBank } from "../src/lib/question-bank";
 import { loadQuestionBankForCategory } from "../src/lib/question-bank/select-questions";
@@ -12,7 +12,7 @@ describe("Romanian question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("ro");
     expect(isLocale("ro")).toBe(true);
-    expect(isPublishedLocale("ro")).toBe(true);
+    expect(isPublishedLocale("ro")).toBe(false);
     for (const [id, copy] of Object.entries(copies)) {
       const source = sourceById.get(id)!;
       expect(copy.question.trim(), `${id} question`).not.toBe("");

@@ -13,7 +13,7 @@ describe("Russian question bank", () => {
     expect(localeExpansionTargets).toContain("ru");
     expect(locales).toContain("ru");
     expect(isLocale("ru")).toBe(true);
-    expect(isPublishedLocale("ru")).toBe(true);
+    expect(isPublishedLocale("ru")).toBe(false);
     expect(publishedLocales).toContain("ru");
 
     const batchArtifacts: string[] = [];

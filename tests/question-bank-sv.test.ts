@@ -12,7 +12,7 @@ describe("Swedish question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("sv");
     expect(isLocale("sv")).toBe(true);
-    expect(isPublishedLocale("sv")).toBe(true);
+    expect(isPublishedLocale("sv")).toBe(false);
     expect(publishedLocales).toContain("sv");
     for (const [id, copy] of Object.entries(copies)) {
       const source = sourceById.get(id)!;

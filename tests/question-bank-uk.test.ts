@@ -1,4 +1,4 @@
-﻿import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import copies from "../src/lib/question-bank/locales/uk/question-bank.json";
 import { questionBank } from "../src/lib/question-bank";
 import { loadQuestionBankForCategory } from "../src/lib/question-bank/select-questions";
@@ -12,7 +12,7 @@ describe("Ukrainian question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("uk");
     expect(isLocale("uk")).toBe(true);
-    expect(isPublishedLocale("uk")).toBe(true);
+    expect(isPublishedLocale("uk")).toBe(false);
     expect(publishedLocales).toContain("uk");
 
     for (const [id, copy] of Object.entries(copies)) {
@@ -49,4 +49,3 @@ describe("Ukrainian question bank", () => {
     expect(await getQuestionLocalizationGaps("uk")).toEqual([]);
   }, 30000);
 });
-

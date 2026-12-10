@@ -1,28 +1,29 @@
 import { describe, expect, it } from "vitest";
 import { categories, quizzes } from "../src/lib/registry";
-import { excludedExpansionLocales, isLocale, isPublishedLocale, localeExpansionTargets, locales, localeNames, publishedLocales, uiMessages } from "../src/lib/i18n";
+import { excludedExpansionLocales, isLocale, isPublishedLocale, localeExpansionTargets, locales, localeNames, openLocales, publishedLocales, uiMessages } from "../src/lib/i18n";
 import { hasQuizTermTranslations, missingQuizTitleWords, quizCategoryName, quizTitle, quizTitleTranslationWordCount, quizTitleWordCount } from "../src/lib/quiz-copy";
 import { quizPathForLocale } from "../src/lib/urls";
 
 describe("quiz UI translations", () => {
-  it("tracks all 26 expansion targets and published locales", () => {
+  it("keeps all 26 translation catalogs while publishing only five locales", () => {
     expect(localeExpansionTargets).toHaveLength(26);
     expect(new Set(localeExpansionTargets).size).toBe(26);
     expect(localeExpansionTargets).toEqual([
       ...locales.filter((locale) => locale !== "ru" && locale !== "tr" && locale !== "pl" && locale !== "fil" && locale !== "bn" && locale !== "uk" && locale !== "ms" && locale !== "sv" && locale !== "cs" && locale !== "ro" && locale !== "el"),
       "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el",
     ]);
-    expect(localeExpansionTargets.slice(publishedLocales.length).every((locale) => !isPublishedLocale(locale))).toBe(true);
+    expect(openLocales).toEqual(["ko", "en", "zh", "ja", "th"]);
+    expect(localeExpansionTargets.filter((locale) => !openLocales.includes(locale as (typeof openLocales)[number])).every((locale) => !isPublishedLocale(locale))).toBe(true);
     expect(isLocale("ru")).toBe(true);
-    expect(isPublishedLocale("ru")).toBe(true);
+    expect(isPublishedLocale("ru")).toBe(false);
     expect(isLocale("bn")).toBe(true);
-    expect(isPublishedLocale("bn")).toBe(true);
+    expect(isPublishedLocale("bn")).toBe(false);
     expect(isLocale("uk")).toBe(true);
-    expect(isPublishedLocale("uk")).toBe(true);
+    expect(isPublishedLocale("uk")).toBe(false);
     expect(isLocale("ms")).toBe(true);
-    expect(isPublishedLocale("ms")).toBe(true);
+    expect(isPublishedLocale("ms")).toBe(false);
     expect(isLocale("sv")).toBe(true);
-    expect(isPublishedLocale("sv")).toBe(true);
+    expect(isPublishedLocale("sv")).toBe(false);
     expect(excludedExpansionLocales).toEqual(["ar", "ur", "fa", "he"]);
     expect(excludedExpansionLocales.some((locale) => (localeExpansionTargets as readonly string[]).includes(locale))).toBe(false);
     expect(publishedLocales).toEqual(["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi", "id", "th", "zh-tw", "it", "nl", "hi", "ru", "tr", "pl", "fil", "bn", "uk", "ms", "sv", "cs", "ro", "el"]);

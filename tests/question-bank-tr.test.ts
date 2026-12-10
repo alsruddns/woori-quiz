@@ -11,7 +11,7 @@ describe("Turkish question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("tr");
     expect(isLocale("tr")).toBe(true);
-    expect(isPublishedLocale("tr")).toBe(true);
+    expect(isPublishedLocale("tr")).toBe(false);
     expect(publishedLocales).toContain("tr");
 
     const englishFunctionWords = /\b(?:the|is|are|was|were|of|and|with|from|which|what|who|where|when|why|how|this|that|these|those|will|does)\b/;

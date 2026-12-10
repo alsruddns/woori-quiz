@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { HomeView } from "@/components/HomeView";
-import { isPublishedLocale, messages, publishedLocales } from "@/lib/i18n";
+import { isPublishedLocale, messages, openLocales } from "@/lib/i18n";
 import { quizAlternates, quizPath } from "@/lib/urls";
 import { getIndexableListLocales, getListLocalizationQuality } from "@/lib/localization-quality";
 
 export const ensureStatic = "navigation";
-export const generateStaticParams = () => publishedLocales.map((locale) => ({ locale }));
+export const generateStaticParams = () => openLocales.map((locale) => ({ locale }));
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   if (!isPublishedLocale(locale)) return {};

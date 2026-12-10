@@ -12,7 +12,7 @@ describe("Filipino question bank", () => {
     expect(Object.keys(copies).sort()).toEqual([...sourceById.keys()].sort());
     expect(localeExpansionTargets).toContain("fil");
     expect(isLocale("fil")).toBe(true);
-    expect(isPublishedLocale("fil")).toBe(true);
+    expect(isPublishedLocale("fil")).toBe(false);
     expect(publishedLocales).toContain("fil");
 
     for (const [id, copy] of Object.entries(copies)) {

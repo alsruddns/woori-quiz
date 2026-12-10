@@ -4,9 +4,10 @@ export const locales = ["ko", "en", "ja", "zh", "es", "pt-br", "de", "fr", "vi",
 export type Locale = (typeof locales)[number];
 export const localeExpansionTargets = [...locales] as const;
 export type TargetLocale = (typeof localeExpansionTargets)[number];
-export type ExpansionLocale = Exclude<TargetLocale, (typeof publishedLocales)[number]>;
+export type ExpansionLocale = Exclude<TargetLocale, (typeof openLocales)[number]>;
 export const excludedExpansionLocales = ["ar", "ur", "fa", "he"] as const;
 export const publishedLocales = [...locales] as const satisfies readonly Locale[];
+export const openLocales = ["ko", "en", "zh", "ja", "th"] as const satisfies readonly Locale[];
 export const localeNames: Record<Locale, string> = { ko:"한국어", en:"English", ja:"日本語", zh:"简体中文", es:"Español", "pt-br":"Português (Brasil)", de:"Deutsch", fr:"Français", vi:"Tiếng Việt", id:"Bahasa Indonesia", th:"ไทย", "zh-tw":"繁體中文", it:"Italiano", nl:"Nederlands", hi:"हिन्दी", ru:"Русский", tr:"Türkçe", pl:"Polski", fil:"Filipino", bn:"বাংলা", uk:"Українська", ms:"Bahasa Melayu", sv:"Svenska", cs:"Čeština", ro:"Română", el:"Ελληνικά" };
 
 type MessageCopy = { title:string; subtitle:string; search:string; today:string; categories:string; popular:string; play:string; question:string; next:string; submit:string; result:string; retry:string; home:string; related:string; score:string; footer:string };
@@ -28,7 +29,7 @@ function localeRecord<T>(read: (locale: Locale) => T): Record<Locale, T> {
 
 export const messages = localeRecord((locale) => getLoadedLocaleCatalog(locale).messages as MessageCopy);
 export function isLocale(value:string): value is Locale { return (locales as readonly string[]).includes(value); }
-export function isPublishedLocale(value:string): value is (typeof publishedLocales)[number] { return (publishedLocales as readonly string[]).includes(value); }
+export function isPublishedLocale(value:string): value is Locale { return (openLocales as readonly string[]).includes(value); }
 
 function formatPolishCount(count: number, forms: readonly [string, string, string]): string {
   const value = Math.abs(count), lastTwo = value % 100, last = value % 10;
